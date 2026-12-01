@@ -17,12 +17,23 @@ def main() -> None:
     with urllib.request.urlopen(VERSION_URL, timeout=30) as resp:
         version = resp.read().decode("utf-8").strip()
 
-    zip_url = f"https://exiftool.org/exiftool-{version}_64.zip"
-    print(f"Downloading ExifTool {version} from {zip_url}...")
+    urls = [
+        f"https://exiftool.org/exiftool-{version}_64.zip",
+        f"https://sourceforge.net/projects/exiftool/files/exiftool-{version}_64.zip/download",
+    ]
 
     with tempfile.TemporaryDirectory() as tmp:
         zip_path = Path(tmp) / "exiftool.zip"
-        urllib.request.urlretrieve(zip_url, zip_path)
+        last_err: Exception | None = None
+        for zip_url in urls:
+            print(f"Downloading ExifTool {version} from {zip_url}...")
+            try:
+                urllib.request.urlretrieve(zip_url, zip_path)
+                break
+            except Exception as exc:
+                last_err = exc
+        else:
+            raise RuntimeError(f"Failed to download ExifTool {version}: {last_err}")
 
         extract_dir = Path(tmp) / "extracted"
         with zipfile.ZipFile(zip_path, "r") as zf:
