@@ -174,6 +174,7 @@ class ExifToolWrapperApp(ctk.CTk):
         self.preview_box = ctk.CTkTextbox(bottom, height=64, font=ctk.CTkFont(family="Consolas", size=12))
         self.preview_box.pack(fill="x", padx=10, pady=(0, 6))
         self.preview_box.configure(state="disabled")
+        self._update_preview()
 
         action_row = ctk.CTkFrame(bottom, fg_color="transparent")
         action_row.pack(fill="x", padx=10, pady=(0, 6))
@@ -259,6 +260,8 @@ class ExifToolWrapperApp(ctk.CTk):
         )
 
     def _update_preview(self) -> None:
+        if not hasattr(self, "preview_box"):
+            return
         panel = self._panels[self._active_task]
         try:
             spec = panel.get_spec()
